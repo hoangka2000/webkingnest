@@ -38,7 +38,7 @@
                         <div class="jar-qty-box" id="jarQtyBox" hidden>
                             <div class="jar-qty-controls" aria-label="Số lượng hũ">
                                 <button type="button" id="jarQtyMinus" aria-label="Giảm số hũ">−</button>
-                                <input type="number" id="jarQtyInput" value="10" min="1" max="500" inputmode="numeric" aria-label="Số lượng hũ">
+                                <input type="number" id="jarQtyInput" value="10" min="5" max="500" inputmode="numeric" aria-label="Số lượng hũ">
                                 <button type="button" id="jarQtyPlus" aria-label="Tăng số hũ">+</button>
                                 <span class="jar-qty-unit">hũ</span>
                             </div>
@@ -203,13 +203,16 @@ function isYenChungQtyMode() {
     return variantConfig?.kind === "yen-chung-qty";
 }
 
+const MIN_JAR_QTY = 5;
+const MAX_JAR_QTY = 500;
+
 function getJarQuantity() {
     const input = document.getElementById("jarQtyInput");
-    return Math.max(1, Math.min(500, Number(input?.value) || 1));
+    return Math.max(MIN_JAR_QTY, Math.min(MAX_JAR_QTY, Number(input?.value) || MIN_JAR_QTY));
 }
 
 function setJarQuantity(quantity) {
-    const safeQty = Math.max(1, Math.min(500, Number(quantity) || 1));
+    const safeQty = Math.max(MIN_JAR_QTY, Math.min(MAX_JAR_QTY, Number(quantity) || MIN_JAR_QTY));
     const input = document.getElementById("jarQtyInput");
     if (input) {
         input.value = String(safeQty);
@@ -334,7 +337,7 @@ function renderVariantPicker(product) {
                 initialJars = Number(match[1]) || 10;
             }
         }
-        setJarQuantity(initialJars);
+        setJarQuantity(Math.max(MIN_JAR_QTY, initialJars));
         updatePurchaseQtyVisibility();
         return;
     }
