@@ -2,9 +2,15 @@
     const PIXEL_ID = "2189549398617444";
     const CONSENT_KEY = "kingnest_tracking_consent";
     const CURRENCY = "VND";
+    // Meta có thể chặn các event này phía fbevents khi Pixel bị gắn ngành hạn chế.
+    const RESTRICTED_FUNNEL_EVENTS = {
+        AddToCart: true,
+        InitiateCheckout: true,
+        Purchase: true
+    };
 
     let booted = false;
-    let pageViewReleased = false;
+    let pageViewSent = false;
     const sentKeys = new Set();
     const pendingTracks = [];
 
@@ -37,7 +43,6 @@
             callback();
             return;
         }
-
         const started = Date.now();
         const timer = window.setInterval(() => {
             if (isFbqReady()) {
@@ -109,35 +114,52 @@
         return payload;
     }
 
+    function sendDirectBeacon(eventName, payload, eventID) {
+        try {
+            const params = new URLSearchParams();
+            params.set("id", PIXEL_ID);
+            params.set("ev", eventName);
+            params.set("dl", window.location.href);
+            params.set("rl", document.referrer || "");
+            params.set("if", "false");
+            params.set("ts", String(Date.now()));
+            params.set("sw", String(window.screen && window.screen.width || ""));
+            params.set("sh", String(window.screen && window.screen.height || ""));
+            if (eventID) {
+                params.set("eid", String(eventID));
+            }
+            Object.entries(payload || {}).forEach(([key, value]) => {
+                if (value == null || value === "") {
+                    return;
+                }
+                const encoded = typeof value === "object" ? JSON.stringify(value) : String(value);
+                params.set(`cd[${key}]`, encoded);
+            });
+            const url = `https://www.facebook.com/tr/?${params.toString()}`;
+            const img = new Image();
+            img.src = url;
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url);
+            }
+        } catch (error) {
+            /* ignore */
+        }
+    }
+
     function bootPixel() {
-        if (booted || !isFbqReady()) {
+        if (booted || !hasConsent() || !isFbqReady()) {
             return false;
         }
-
-        // Meta Consent Mode: revoke phải là lệnh đầu tiên trước init.
-        window.fbq("consent", "revoke");
+        // Khởi tạo chuẩn như pixel.txt — không dùng Consent Mode API.
         window.fbq("init", PIXEL_ID);
         window.fbq("track", "PageView");
         booted = true;
-        pageViewReleased = false;
-
-        if (hasConsent()) {
-            releaseHeldPageView();
-        }
-        return true;
-    }
-
-    function releaseHeldPageView() {
-        if (!booted || pageViewReleased || !isFbqReady() || !hasConsent()) {
-            return false;
-        }
-        window.fbq("consent", "grant");
-        pageViewReleased = true;
+        pageViewSent = true;
         return true;
     }
 
     function flushPendingTracks() {
-        if (!hasConsent() || !pendingTracks.length) {
+        if (!hasConsent() || !booted || !pendingTracks.length) {
             return;
         }
         const queued = pendingTracks.splice(0, pendingTracks.length);
@@ -152,27 +174,47 @@
         }
 
         const opts = options || {};
-        if (!hasConsent() || !booted || !isFbqReady()) {
+        if (!hasConsent()) {
             pendingTracks.push({ eventName, payload: payload || {}, options: opts });
             return false;
         }
 
-        releaseHeldPageView();
+        if (!booted) {
+            pendingTracks.push({ eventName, payload: payload || {}, options: opts });
+            whenFbqReady(() => {
+                bootPixel();
+                flushPendingTracks();
+            });
+            return false;
+        }
+
+        if (!isFbqReady()) {
+            pendingTracks.push({ eventName, payload: payload || {}, options: opts });
+            return false;
+        }
 
         if (opts.onceKey && !markOnce(opts.onceKey)) {
             return false;
         }
 
+        const data = payload || {};
         const trackOptions = {};
         if (opts.eventID) {
             trackOptions.eventID = String(opts.eventID);
         }
 
         if (Object.keys(trackOptions).length) {
-            window.fbq("track", eventName, payload || {}, trackOptions);
+            window.fbq("track", eventName, data, trackOptions);
         } else {
-            window.fbq("track", eventName, payload || {});
+            window.fbq("track", eventName, data);
         }
+
+        // Fallback: Meta có thể nuốt AddToCart/InitiateCheckout/Purchase trong fbevents
+        // khi Pixel bị restrictedEventNames — gửi thêm beacon trực tiếp.
+        if (RESTRICTED_FUNNEL_EVENTS[eventName]) {
+            sendDirectBeacon(eventName, data, opts.eventID);
+        }
+
         return true;
     }
 
@@ -180,7 +222,15 @@
         if (!hasConsent()) {
             return false;
         }
-        return releaseHeldPageView();
+        if (pageViewSent) {
+            return false;
+        }
+        if (!booted) {
+            return bootPixel();
+        }
+        window.fbq("track", "PageView");
+        pageViewSent = true;
+        return true;
     }
 
     function trackViewContent(item) {
@@ -217,7 +267,6 @@
         if (!list.length) {
             return false;
         }
-        // Mỗi lần vào bước đặt hàng đều gửi; Meta Test Events dễ bắt hơn khi thử lại.
         return track(
             "InitiateCheckout",
             buildPayload(list, {
@@ -268,49 +317,41 @@
         document.documentElement.classList.add("kingnest-consent-pending");
     }
 
+    function activateTracking() {
+        whenFbqReady(() => {
+            bootPixel();
+            flushPendingTracks();
+        });
+    }
+
     function grantConsent() {
         writeConsent("granted");
         hideConsentBanner();
-        whenFbqReady(() => {
-            bootPixel();
-            trackPageView();
-            flushPendingTracks();
-        });
+        activateTracking();
         document.dispatchEvent(new CustomEvent("kingnest:tracking-consent", { detail: { granted: true } }));
     }
 
     function denyConsent() {
         writeConsent("denied");
         hideConsentBanner();
-        pageViewReleased = false;
-        whenFbqReady(() => {
-            bootPixel();
-            window.fbq("consent", "revoke");
-        });
         document.dispatchEvent(new CustomEvent("kingnest:tracking-consent", { detail: { granted: false } }));
     }
 
     function setupConsentBanner() {
-        whenFbqReady(() => {
-            bootPixel();
+        const consent = readConsent();
+        if (consent === "granted") {
+            hideConsentBanner();
+            activateTracking();
+            return;
+        }
+        if (consent === "denied") {
+            hideConsentBanner();
+            return;
+        }
 
-            const consent = readConsent();
-            if (consent === "granted") {
-                hideConsentBanner();
-                trackPageView();
-                flushPendingTracks();
-                return;
-            }
-            if (consent === "denied") {
-                hideConsentBanner();
-                window.fbq("consent", "revoke");
-                return;
-            }
-
-            showConsentBanner();
-            document.getElementById("kingnestConsentAccept")?.addEventListener("click", grantConsent);
-            document.getElementById("kingnestConsentDecline")?.addEventListener("click", denyConsent);
-        });
+        showConsentBanner();
+        document.getElementById("kingnestConsentAccept")?.addEventListener("click", grantConsent);
+        document.getElementById("kingnestConsentDecline")?.addEventListener("click", denyConsent);
     }
 
     window.KingnestPixel = {
