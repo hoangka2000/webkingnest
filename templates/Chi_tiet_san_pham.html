@@ -325,10 +325,22 @@ function updatePurchaseQtyVisibility() {
     qtyWrap.hidden = isYenChungQtyMode();
 }
 
+function setJarQtyVisible(visible) {
+    const jarQtyBox = document.getElementById("jarQtyBox");
+    if (!jarQtyBox) {
+        return;
+    }
+    jarQtyBox.classList.toggle("is-visible", Boolean(visible));
+    if (visible) {
+        jarQtyBox.removeAttribute("hidden");
+    } else {
+        jarQtyBox.setAttribute("hidden", "");
+    }
+}
+
 function renderVariantPicker(product) {
     const picker = document.getElementById("variantPicker");
     const optionsEl = document.getElementById("variantOptions");
-    const jarQtyBox = document.getElementById("jarQtyBox");
     const labelEl = document.getElementById("variantLabel");
     const noteEl = document.getElementById("variantNote");
     variantConfig = getVariantConfig(product);
@@ -336,7 +348,7 @@ function renderVariantPicker(product) {
 
     if (!variantConfig || !picker || !optionsEl) {
         picker?.setAttribute("hidden", "");
-        jarQtyBox?.setAttribute("hidden", "");
+        setJarQtyVisible(false);
         noteEl?.setAttribute("hidden", "");
         updatePurchaseQtyVisibility();
         return;
@@ -350,7 +362,7 @@ function renderVariantPicker(product) {
     if (variantConfig.kind === "yen-chung-qty") {
         optionsEl.innerHTML = "";
         optionsEl.hidden = true;
-        jarQtyBox?.removeAttribute("hidden");
+        setJarQtyVisible(true);
         picker.removeAttribute("hidden");
         noteEl?.setAttribute("hidden", "");
         let initialJars = 10;
@@ -366,8 +378,9 @@ function renderVariantPicker(product) {
         return;
     }
 
+    // Hộp quà / thùng / quy cách khác: chỉ chọn option, không nhập số hũ.
     optionsEl.hidden = false;
-    jarQtyBox?.setAttribute("hidden", "");
+    setJarQtyVisible(false);
     optionsEl.innerHTML = variantConfig.options.map(option => `
         <button type="button" class="variant-option" data-variant-id="${option.id}">
             <span>${option.label}</span>
@@ -848,7 +861,7 @@ function renderProductError(message) {
     variantConfig = null;
     selectedVariant = null;
     document.getElementById("variantPicker")?.setAttribute("hidden", "");
-    document.getElementById("jarQtyBox")?.setAttribute("hidden", "");
+    setJarQtyVisible(false);
     document.getElementById("variantNote")?.setAttribute("hidden", "");
     document.getElementById("addGiftBoxBtn")?.setAttribute("hidden", "");
     updatePurchaseQtyVisibility();

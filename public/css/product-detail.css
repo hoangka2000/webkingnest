@@ -241,8 +241,12 @@
 }
 
 .jar-qty-box {
-    display: grid;
+    display: none;
     gap: 10px;
+}
+
+.jar-qty-box.is-visible {
+    display: grid;
 }
 
 .jar-qty-box[hidden] {
