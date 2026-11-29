@@ -681,6 +681,15 @@ function renderProduct(product) {
 
     document.getElementById("relatedProducts").innerHTML = "";
     renderRelatedProducts(product);
+    trackProductView(product);
+}
+
+function trackProductView(product) {
+    if (!window.KingnestPixel || !product) {
+        return;
+    }
+    const payload = getCartProductPayload(product);
+    window.KingnestPixel.trackViewContent(payload);
 }
 
 function renderProductError(message) {

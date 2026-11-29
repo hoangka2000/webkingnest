@@ -1725,9 +1725,19 @@
         setSort(event.target.value);
     });
 
+    let searchTrackTimer = null;
     productSearchInput?.addEventListener("input", (event) => {
         searchQuery = event.target.value;
         renderProducts();
+        if (searchTrackTimer) {
+            clearTimeout(searchTrackTimer);
+        }
+        searchTrackTimer = setTimeout(() => {
+            const query = String(searchQuery || "").trim();
+            if (query.length >= 2 && window.KingnestPixel) {
+                window.KingnestPixel.trackSearch(query);
+            }
+        }, 600);
     });
 
     sortButtons.forEach((button) => {

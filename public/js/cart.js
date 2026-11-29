@@ -55,6 +55,9 @@
         }
 
         writeCart(items);
+        if (window.KingnestPixel) {
+            window.KingnestPixel.trackAddToCart(normalized, qty);
+        }
         return items;
     }
 
@@ -78,6 +81,20 @@
         });
 
         writeCart(items);
+        if (window.KingnestPixel) {
+            window.KingnestPixel.trackAddToCart(normalized, qty);
+            (Array.isArray(extras) ? extras : []).forEach((extra) => {
+                if (!extra) {
+                    return;
+                }
+                window.KingnestPixel.trackAddToCart(normalizeProduct(extra), Math.max(1, Number(extra.quantity) || 1));
+            });
+            try {
+                sessionStorage.setItem("kingnest_pixel_checkout_pending", "1");
+            } catch (error) {
+                /* ignore */
+            }
+        }
         window.location.href = "/gio-hang?step=2";
     }
 

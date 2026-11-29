@@ -147,6 +147,18 @@
             updateStepIndicator(step);
         }
 
+        function trackCheckoutIfNeeded(items) {
+            if (!window.KingnestPixel || !items.length) {
+                return;
+            }
+            window.KingnestPixel.trackInitiateCheckout(items, cartApi.getCartTotal());
+            try {
+                sessionStorage.removeItem("kingnest_pixel_checkout_pending");
+            } catch (error) {
+                /* ignore */
+            }
+        }
+
         function setStep(step, options) {
             const opts = options || {};
             const safeStep = [1, 2, 3].includes(step) ? step : 1;
@@ -162,6 +174,7 @@
                 showPaymentSection(false);
             } else if (safeStep === 2 && !opts.keepPayment) {
                 showPaymentSection(false);
+                trackCheckoutIfNeeded(items);
             } else if (safeStep === 3) {
                 showPaymentSection(true);
                 updatePaymentDepositDisplay();
@@ -456,7 +469,7 @@
 
         async function submitOrder(paymentMethod) {
             if (!validatePayment() || isSubmitting) {
-                return false;
+                return null;
             }
 
             if (!currentOrderCode) {
@@ -485,10 +498,10 @@
                     }
                     throw new Error(message || "Không thể ghi nhận đơn hàng");
                 }
-                return true;
+                return data;
             } catch (error) {
                 alert(error.message || "Có lỗi xảy ra khi gửi đơn hàng");
-                return false;
+                return null;
             } finally {
                 isSubmitting = false;
             }
@@ -529,9 +542,19 @@
         paymentProofRemove?.addEventListener("click", clearPaymentProof);
 
         confirmPaidBtn?.addEventListener("click", async () => {
-            const success = await submitOrder("BANK_TRANSFER");
-            if (!success) {
+            const purchaseItems = cartApi.getCart().map((item) => ({ ...item }));
+            const purchaseValue = cartApi.getCartTotal();
+            const purchaseOrderCode = currentOrderCode;
+            const orderResult = await submitOrder("BANK_TRANSFER");
+            if (!orderResult) {
                 return;
+            }
+            if (window.KingnestPixel) {
+                window.KingnestPixel.trackPurchase(
+                    purchaseItems,
+                    orderResult.total != null ? orderResult.total : purchaseValue,
+                    orderResult.orderCode || purchaseOrderCode
+                );
             }
             cartApi.clearCart();
             showOrderSuccess();
