@@ -38,7 +38,7 @@
                         <div class="jar-qty-box" id="jarQtyBox" hidden>
                             <div class="jar-qty-controls" aria-label="Số lượng hũ">
                                 <button type="button" id="jarQtyMinus" aria-label="Giảm số hũ">−</button>
-                                <input type="number" id="jarQtyInput" value="10" min="5" max="500" inputmode="numeric" aria-label="Số lượng hũ">
+                                <input type="number" id="jarQtyInput" value="5" min="5" max="500" readonly aria-label="Số lượng hũ">
                                 <button type="button" id="jarQtyPlus" aria-label="Tăng số hũ">+</button>
                                 <span class="jar-qty-unit">hũ</span>
                             </div>
@@ -365,15 +365,7 @@ function renderVariantPicker(product) {
         setJarQtyVisible(true);
         picker.removeAttribute("hidden");
         noteEl?.setAttribute("hidden", "");
-        let initialJars = 10;
-        if (pendingCatalogId && String(pendingCatalogId).includes("-")) {
-            const suffix = String(pendingCatalogId).split("-").slice(1).join("-");
-            const match = suffix.match(/^(\d+)hu$/i);
-            if (match) {
-                initialJars = Number(match[1]) || 10;
-            }
-        }
-        setJarQuantity(Math.max(MIN_JAR_QTY, initialJars));
+        setJarQuantity(MIN_JAR_QTY);
         updatePurchaseQtyVisibility();
         return;
     }
@@ -563,12 +555,6 @@ function setupDetailActions() {
     document.getElementById("qtyPlus")?.addEventListener("click", () => setPurchaseQuantity(getPurchaseQuantity() + 1));
     document.getElementById("jarQtyMinus")?.addEventListener("click", () => setJarQuantity(getJarQuantity() - 1));
     document.getElementById("jarQtyPlus")?.addEventListener("click", () => setJarQuantity(getJarQuantity() + 1));
-    document.getElementById("jarQtyInput")?.addEventListener("input", () => {
-        setJarQuantity(document.getElementById("jarQtyInput")?.value);
-    });
-    document.getElementById("jarQtyInput")?.addEventListener("change", () => {
-        setJarQuantity(document.getElementById("jarQtyInput")?.value);
-    });
 }
 
 function formatPrice(number) {

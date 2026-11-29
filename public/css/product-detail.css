@@ -290,6 +290,9 @@
     font-weight: 800;
     color: #4f3b24;
     outline: none;
+    cursor: default;
+    pointer-events: none;
+    -moz-appearance: textfield;
 }
 
 .jar-qty-controls input::-webkit-outer-spin-button,
