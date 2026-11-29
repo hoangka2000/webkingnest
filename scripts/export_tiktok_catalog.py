@@ -20,8 +20,6 @@ from app.services import (
     facebook_purchase_options,
     is_gift_box_loai_product,
     normalize_product_type,
-    supports_yen_chung_packs,
-    yen_chung_pack_price,
 )
 
 BRAND = "kingnest"
@@ -62,18 +60,6 @@ def tiktok_purchase_options(product: Product) -> list[dict[str, Any]]:
 
     product_type = normalize_product_type(product.product_type)
     base_price = int(product.price)
-
-    if supports_yen_chung_packs(product):
-        return [
-            {
-                "id": facebook_catalog_id(product.id, variant_id),
-                "variantId": variant_id,
-                "label": label,
-                "title": product.title,
-                "price": yen_chung_pack_price(base_price, variant_id),
-            }
-            for variant_id, label in (("10hu", "10 hũ"), ("30hu", "30 hũ"))
-        ]
 
     if product.slug == "thung-yen-gia-si":
         return [
@@ -171,7 +157,7 @@ def variant_property_name(product: Product, option_count: int) -> str:
         return ""
 
     product_type = normalize_product_type(product.product_type)
-    if supports_yen_chung_packs(product) or product.slug == "thung-yen-gia-si":
+    if product.slug == "thung-yen-gia-si":
         return "Quy cách"
     if product_type in {"yen-tinh-che", "yen-tho"}:
         return "Khối lượng"

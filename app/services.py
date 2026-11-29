@@ -182,17 +182,7 @@ def facebook_purchase_options(product: Product) -> list[dict[str, Any]]:
             }
             for variant_id, label in (("40hu", "40 hũ"), ("60hu", "60 hũ"), ("120hu", "120 hũ"))
         ]
-    if supports_yen_chung_packs(product):
-        return [
-            {
-                "id": facebook_catalog_id(product.id, variant_id),
-                "variantId": variant_id,
-                "label": label,
-                "title": f"{product.title} ({label})",
-                "price": yen_chung_pack_price(base_price, variant_id),
-            }
-            for variant_id, label in (("10hu", "10 hũ"), ("30hu", "30 hũ"))
-        ]
+    # Yến chưng: bán theo số hũ khách nhập (đơn giá = price), không còn gói 10/30 hũ cố định.
     return [
         {
             "id": facebook_catalog_id(product.id),

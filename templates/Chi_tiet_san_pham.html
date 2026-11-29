@@ -35,6 +35,15 @@
                     <div class="variant-picker" id="variantPicker" hidden>
                         <span class="variant-label" id="variantLabel">Quy cách</span>
                         <div class="variant-options" id="variantOptions"></div>
+                        <div class="jar-qty-box" id="jarQtyBox" hidden>
+                            <div class="jar-qty-controls" aria-label="Số lượng hũ">
+                                <button type="button" id="jarQtyMinus" aria-label="Giảm số hũ">−</button>
+                                <input type="number" id="jarQtyInput" value="10" min="1" max="500" inputmode="numeric" aria-label="Số lượng hũ">
+                                <button type="button" id="jarQtyPlus" aria-label="Tăng số hũ">+</button>
+                                <span class="jar-qty-unit">hũ</span>
+                            </div>
+                            <p class="jar-qty-total" id="jarQtyTotal">Tổng: 0đ</p>
+                        </div>
                         <p class="variant-note" id="variantNote" hidden></p>
                     </div>
 
@@ -128,22 +137,14 @@ const GIFT_BOX_ADDON = {
     image: "https://res.cloudinary.com/ln22f4im/image/upload/f_auto,q_auto,w_1200/v1783078091/trungbay_jmmpoc.png"
 };
 
-function buildYenChungVariants(unitPrice) {
-    const jarPrice = Number(unitPrice) || 0;
-    return [
-        { id: "10hu", label: "10 hũ", price: jarPrice * 10 },
-        { id: "30hu", label: "30 hũ", price: jarPrice * 30 }
-    ];
-}
-
 function supportsGiftBoxAddon(product) {
     const type = normalizeProductType(product.type);
     return type === "yen-tinh-che" || product.type === "yen-tho";
 }
 
-function supportsYenChungVariants(product) {
+function supportsYenChungJarQty(product) {
     const type = normalizeProductType(product.type);
-    return type === "yen-chung";
+    return type === "yen-chung" && !isThungYenProduct(product);
 }
 
 function isGiftBoxLoaiProduct(product) {
@@ -153,20 +154,28 @@ function isGiftBoxLoaiProduct(product) {
 let pendingCatalogId = "";
 
 function isThungYenProduct(product) {
-    return product.slug === "thung-yen-gia-si";
+    return product?.slug === "thung-yen-gia-si";
 }
 
 function getVariantConfig(product) {
+    if (supportsYenChungJarQty(product)) {
+        return {
+            kind: "yen-chung-qty",
+            label: "Số lượng hũ",
+            options: [],
+            keepDisplayPrice: false
+        };
+    }
+
     const purchaseOptions = Array.isArray(product.purchaseOptions)
         ? product.purchaseOptions.filter((option) => option.variantId)
         : [];
     if (purchaseOptions.length > 0) {
         const isGiftLoai = isGiftBoxLoaiProduct(product);
         const isThung = isThungYenProduct(product);
-        const isYenChung = supportsYenChungVariants(product) && !isThung;
         return {
-            kind: isGiftLoai ? "gift-loai" : (isThung ? "thung" : (isYenChung ? "yen-chung-pack" : "catalog")),
-            label: isGiftLoai ? "Chọn loại" : (isYenChung ? "Chọn gói mua" : "Quy cách"),
+            kind: isGiftLoai ? "gift-loai" : (isThung ? "thung" : "catalog"),
+            label: isGiftLoai ? "Chọn loại" : "Quy cách",
             options: purchaseOptions.map((option) => ({
                 id: option.variantId,
                 label: option.label,
@@ -174,19 +183,11 @@ function getVariantConfig(product) {
                 catalogId: option.id,
                 note: option.note || ""
             })),
-            keepDisplayPrice: isYenChung && !isGiftLoai
+            keepDisplayPrice: false
         };
     }
     if (isThungYenProduct(product)) {
         return { kind: "thung", label: "Quy cách", options: THUNG_VARIANTS };
-    }
-    if (supportsYenChungVariants(product)) {
-        return {
-            kind: "yen-chung-pack",
-            label: "Chọn gói mua",
-            options: buildYenChungVariants(product.price),
-            keepDisplayPrice: true
-        };
     }
     return null;
 }
@@ -198,7 +199,32 @@ function getVariantPrice(variant) {
     return variant.price ?? basePrice;
 }
 
+function isYenChungQtyMode() {
+    return variantConfig?.kind === "yen-chung-qty";
+}
+
+function getJarQuantity() {
+    const input = document.getElementById("jarQtyInput");
+    return Math.max(1, Math.min(500, Number(input?.value) || 1));
+}
+
+function setJarQuantity(quantity) {
+    const safeQty = Math.max(1, Math.min(500, Number(quantity) || 1));
+    const input = document.getElementById("jarQtyInput");
+    if (input) {
+        input.value = String(safeQty);
+    }
+    const purchaseQty = document.getElementById("productQty");
+    if (purchaseQty) {
+        purchaseQty.value = String(safeQty);
+    }
+    updateDisplayedPrice();
+}
+
 function getCurrentPrice() {
+    if (isYenChungQtyMode()) {
+        return basePrice;
+    }
     return getVariantPrice(selectedVariant);
 }
 
@@ -206,7 +232,17 @@ function getGiftBoxAddonPrice() {
     return giftBoxSelected ? Number(GIFT_BOX_ADDON.price) || 0 : 0;
 }
 
+function getLineTotalPrice() {
+    if (isYenChungQtyMode()) {
+        return basePrice * getJarQuantity();
+    }
+    return getCurrentPrice() * getPurchaseQuantity();
+}
+
 function getDisplayedTotalPrice() {
+    if (isYenChungQtyMode()) {
+        return getLineTotalPrice() + getGiftBoxAddonPrice();
+    }
     const productPrice = variantConfig?.keepDisplayPrice ? basePrice : getCurrentPrice();
     return productPrice + getGiftBoxAddonPrice();
 }
@@ -214,7 +250,12 @@ function getDisplayedTotalPrice() {
 function updateDisplayedPrice() {
     const priceEl = document.getElementById("productPrice");
     if (priceEl) {
-        priceEl.textContent = formatPrice(getDisplayedTotalPrice());
+        priceEl.textContent = formatPrice(isYenChungQtyMode() ? basePrice : getDisplayedTotalPrice());
+    }
+    const totalEl = document.getElementById("jarQtyTotal");
+    if (totalEl && isYenChungQtyMode()) {
+        const jars = getJarQuantity();
+        totalEl.textContent = `Tổng: ${formatPrice(basePrice * jars)}${jars > 1 ? ` (${jars} hũ)` : ""}`;
     }
 }
 
@@ -249,9 +290,18 @@ function selectVariant(variantId) {
     updateVariantNote();
 }
 
+function updatePurchaseQtyVisibility() {
+    const qtyWrap = document.querySelector(".detail-qty");
+    if (!qtyWrap) {
+        return;
+    }
+    qtyWrap.hidden = isYenChungQtyMode();
+}
+
 function renderVariantPicker(product) {
     const picker = document.getElementById("variantPicker");
     const optionsEl = document.getElementById("variantOptions");
+    const jarQtyBox = document.getElementById("jarQtyBox");
     const labelEl = document.getElementById("variantLabel");
     const noteEl = document.getElementById("variantNote");
     variantConfig = getVariantConfig(product);
@@ -259,7 +309,9 @@ function renderVariantPicker(product) {
 
     if (!variantConfig || !picker || !optionsEl) {
         picker?.setAttribute("hidden", "");
+        jarQtyBox?.setAttribute("hidden", "");
         noteEl?.setAttribute("hidden", "");
+        updatePurchaseQtyVisibility();
         return;
     }
 
@@ -268,6 +320,27 @@ function renderVariantPicker(product) {
         labelEl.textContent = variantConfig.label;
     }
 
+    if (variantConfig.kind === "yen-chung-qty") {
+        optionsEl.innerHTML = "";
+        optionsEl.hidden = true;
+        jarQtyBox?.removeAttribute("hidden");
+        picker.removeAttribute("hidden");
+        noteEl?.setAttribute("hidden", "");
+        let initialJars = 10;
+        if (pendingCatalogId && String(pendingCatalogId).includes("-")) {
+            const suffix = String(pendingCatalogId).split("-").slice(1).join("-");
+            const match = suffix.match(/^(\d+)hu$/i);
+            if (match) {
+                initialJars = Number(match[1]) || 10;
+            }
+        }
+        setJarQuantity(initialJars);
+        updatePurchaseQtyVisibility();
+        return;
+    }
+
+    optionsEl.hidden = false;
+    jarQtyBox?.setAttribute("hidden", "");
     optionsEl.innerHTML = variantConfig.options.map(option => `
         <button type="button" class="variant-option" data-variant-id="${option.id}">
             <span>${option.label}</span>
@@ -292,19 +365,41 @@ function renderVariantPicker(product) {
             selectVariant(requestedVariant.id);
         }
     }
+    updatePurchaseQtyVisibility();
 }
 
 function getCatalogId(product, variant) {
+    if (supportsYenChungJarQty(product)) {
+        return String(product.id);
+    }
     if (variant?.catalogId) {
         return variant.catalogId;
     }
-    if (variant?.id && (supportsYenChungVariants(product) || isGiftBoxLoaiProduct(product))) {
+    if (variant?.id && isGiftBoxLoaiProduct(product)) {
+        return `${product.id}-${variant.id}`;
+    }
+    if (variant?.id && isThungYenProduct(product)) {
         return `${product.id}-${variant.id}`;
     }
     return String(product.catalogId || product.id);
 }
 
 function getCartProductPayload(product) {
+    if (supportsYenChungJarQty(product)) {
+        const jars = getJarQuantity();
+        return {
+            id: String(product.id),
+            productId: String(product.id),
+            variantId: "",
+            variantLabel: `${jars} hũ`,
+            slug: product.slug || "",
+            title: `${product.title} (${jars} hũ)`,
+            desc: product.desc || product.shortDesc || "Sản phẩm yến sào cao cấp Kingnest.",
+            price: basePrice,
+            image: product.image || "https://res.cloudinary.com/ln22f4im/image/upload/f_auto,q_auto,w_1200/v1783077777/trungbay_n9dca4.jpg"
+        };
+    }
+
     const variantLabel = selectedVariant?.label;
     const price = getCurrentPrice();
     const cartId = getCatalogId(product, selectedVariant);
@@ -323,6 +418,9 @@ function getCartProductPayload(product) {
 }
 
 function getPurchaseQuantity() {
+    if (isYenChungQtyMode()) {
+        return getJarQuantity();
+    }
     const input = document.getElementById("productQty");
     return Math.max(1, Math.min(99, Number(input?.value) || 1));
 }
@@ -405,6 +503,14 @@ function setupDetailActions() {
     document.getElementById("addGiftBoxBtn")?.addEventListener("click", handleToggleGiftBox);
     document.getElementById("qtyMinus")?.addEventListener("click", () => setPurchaseQuantity(getPurchaseQuantity() - 1));
     document.getElementById("qtyPlus")?.addEventListener("click", () => setPurchaseQuantity(getPurchaseQuantity() + 1));
+    document.getElementById("jarQtyMinus")?.addEventListener("click", () => setJarQuantity(getJarQuantity() - 1));
+    document.getElementById("jarQtyPlus")?.addEventListener("click", () => setJarQuantity(getJarQuantity() + 1));
+    document.getElementById("jarQtyInput")?.addEventListener("input", () => {
+        setJarQuantity(document.getElementById("jarQtyInput")?.value);
+    });
+    document.getElementById("jarQtyInput")?.addEventListener("change", () => {
+        setJarQuantity(document.getElementById("jarQtyInput")?.value);
+    });
 }
 
 function formatPrice(number) {
@@ -697,8 +803,10 @@ function renderProductError(message) {
     variantConfig = null;
     selectedVariant = null;
     document.getElementById("variantPicker")?.setAttribute("hidden", "");
+    document.getElementById("jarQtyBox")?.setAttribute("hidden", "");
     document.getElementById("variantNote")?.setAttribute("hidden", "");
     document.getElementById("addGiftBoxBtn")?.setAttribute("hidden", "");
+    updatePurchaseQtyVisibility();
     document.getElementById("productTitle").textContent = "Không tìm thấy sản phẩm";
     document.getElementById("productPrice").textContent = "";
     document.getElementById("descriptionBlock").innerHTML = `<p>${message}</p>`;

@@ -240,6 +240,70 @@
     line-height: 1.5;
 }
 
+.jar-qty-box {
+    display: grid;
+    gap: 10px;
+}
+
+.jar-qty-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border: 1.5px solid rgba(184, 137, 73, 0.45);
+    border-radius: 999px;
+    background: #fffaf2;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.jar-qty-controls button {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #9b1117;
+    color: #fff8ef;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.jar-qty-controls button:hover {
+    filter: brightness(1.06);
+}
+
+.jar-qty-controls input {
+    width: 72px;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #4f3b24;
+    outline: none;
+}
+
+.jar-qty-controls input::-webkit-outer-spin-button,
+.jar-qty-controls input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.jar-qty-unit {
+    padding-right: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #6b4f2a;
+}
+
+.jar-qty-total {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #9b1117;
+}
+
 .summary-box {
     padding: clamp(14px, 1.2vw, 20px);
     border-radius: 16px;
