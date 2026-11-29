@@ -55,6 +55,77 @@ THUNG_PACK_PRICES = {
 
 THUNG_YEN_SLUG = "thung-yen-gia-si"
 
+# Meta Catalog Content IDs — phải khớp Commerce Manager / Pixel content_ids.
+META_CONTENT_ID_BY_SLUG: dict[str, str] = {
+    "yen-chung-nhung-huou-6-hu-70ml": "o7tf4l667y",
+    "yen-chung-long-nhan-6-hu-70ml": "kliiiets2o",
+    "yen-chung-duong-an-kieng-6-hu-70ml": "c4vokx8wbn",
+    "yen-chung-tam-vi-6-hu-70ml": "mycierr48q",
+    "yen-chung-nhan-sam-6-hu-70ml": "v6csuno5hz",
+    "yen-chung-hat-sen-6-hu-70ml": "zwysr4k99f",
+    "yen-chung-hat-chia-6-hu-70ml": "hpos2y17gx",
+    "yen-chung-saffron-6-hu-70ml": "5jiwcyb1y8",
+    "yen-chung-vi-gung-6-hu-70ml": "k164ynv1w1",
+    "yen-chung-tao-do-6-hu-70ml": "rrw0qc6iei",
+    "yen-chung-cho-tre-em-6-hu-70ml": "prbdy6ihcz",
+    "yen-chung-dong-trung-ha-thao-6-hu-70ml": "nc2xqxsqmt",
+    "yen-chung-duong-phen-6-hu-70ml": "iir9k9vo1y",
+    "hong-yen-tinh-che": "ycpi92flky",
+    "yen-tinh-che-soi-ngan-20-to": "2i461xp0q0",
+    "yen-tinh-che-loai-1": "wx9tmr9at5",
+    "yen-tinh-che-hoa-hong": "96y0huy4lg",
+    "chan-yen-sach-nho": "a07hp3mpku",
+    "yen-tho-vip": "wmlfdnxc84",
+    "yen-tho-gan-gia": "7wkxb54xlm",
+    "hop-qua-yen-chung-6-hu": "htsaqqqolb",
+    "hop-qua-yen-chung-10-hu": "xviw6ktjbi",
+    "hop-qua-yen-chung-8-hu": "7cljdxtr9f",
+}
+
+META_CONTENT_ID_BY_VARIANT: dict[tuple[str, str], str] = {
+    (THUNG_YEN_SLUG, "40hu"): "nxo1vzip4c",
+    (THUNG_YEN_SLUG, "60hu"): "ow1sc5s2na",
+    (THUNG_YEN_SLUG, "120hu"): "oyt9im89y0",
+}
+
+META_CATALOG_TITLE_BY_CONTENT_ID: dict[str, str] = {
+    "o7tf4l667y": "Yến Chưng Nhung Hươu",
+    "kliiiets2o": "Yến Chưng Long Nhãn",
+    "c4vokx8wbn": "Yến Chưng Đường Ăn Kiêng",
+    "mycierr48q": "Yến Chưng Tam Vị",
+    "v6csuno5hz": "Yến Chưng Nhân Sâm",
+    "zwysr4k99f": "Yến Chưng Hạt Sen",
+    "hpos2y17gx": "Yến Chưng Hạt Chia",
+    "5jiwcyb1y8": "Yến Chưng Saffron",
+    "k164ynv1w1": "Yến Chưng Vị Gừng",
+    "rrw0qc6iei": "Yến Chưng Táo Đỏ",
+    "prbdy6ihcz": "Yến Chưng Dành Cho Trẻ Em",
+    "nc2xqxsqmt": "Yến Chưng Đông Trùng Hạ Thảo",
+    "iir9k9vo1y": "Yến Chưng Đường Phèn",
+    "ycpi92flky": "Rút lông khô hồng yến",
+    "2i461xp0q0": "Kéo sợi (tinh 3) 20 tổ",
+    "wx9tmr9at5": "Rút lông nước (tinh 1)",
+    "96y0huy4lg": "Tinh chế hoa hồng",
+    "a07hp3mpku": "Chân que rút lông",
+    "wmlfdnxc84": "Yến thô loại 1 - siêu vip",
+    "7wkxb54xlm": "Yến thô gân già",
+    "htsaqqqolb": "Hộp yến 6 hũ",
+    "xviw6ktjbi": "Hộp yến 10 hũ",
+    "7cljdxtr9f": "Hộp yến 8 hũ",
+    "oyt9im89y0": "Thùng yến 120 hũ",
+    "ow1sc5s2na": "Thùng yến 60 hũ",
+    "nxo1vzip4c": "Thùng yến 40 hũ",
+}
+
+META_CONTENT_LOOKUP: dict[str, tuple[str, str]] = {
+    content_id: (slug, "") for slug, content_id in META_CONTENT_ID_BY_SLUG.items()
+}
+META_CONTENT_LOOKUP.update(
+    {content_id: (slug, variant) for (slug, variant), content_id in META_CONTENT_ID_BY_VARIANT.items()}
+)
+
+GIFT_BOX_VARIANT_SUFFIXES = ("loai1", "loai2")
+
 ARTICLE_SLUG_REDIRECTS: dict[str, str] = {
     "tam-nhin-thuong-hieu-yen-sao-an-thinh-nhan": "tam-nhin-thuong-hieu-yen-sao-khanh-hoa",
     "y-nghia-thuong-hieu-kingnest-an-thinh-nhan": "y-nghia-thuong-hieu-kingnest-khanh-hoa",
@@ -119,21 +190,72 @@ def slug_lookup_candidates(slug: str) -> list[str]:
 
 
 def parse_facebook_catalog_id(catalog_id: str) -> tuple[str, str]:
+    """Parse cart/catalog id → (lookup_key, variant_id).
+
+    lookup_key có thể là Meta Content ID, numeric product id, hoặc slug.
+    """
     value = (catalog_id or "").strip()
     if not value:
         return "", ""
+
+    for suffix in GIFT_BOX_VARIANT_SUFFIXES:
+        token = f"-{suffix}"
+        if value.endswith(token):
+            base = value[: -len(token)]
+            if base in META_CONTENT_LOOKUP or (not base.isdigit() and "-" not in base):
+                return base, suffix
+
+    if value in META_CONTENT_LOOKUP:
+        _slug, embedded_variant = META_CONTENT_LOOKUP[value]
+        return value, embedded_variant
+
     if value.isdigit():
         return value, ""
+
     prefix, separator, suffix = value.partition("-")
     if separator and prefix.isdigit():
         return prefix, suffix
+
     return value, ""
 
 
-def facebook_catalog_id(product_id: int | str, variant_id: str = "") -> str:
+def legacy_facebook_catalog_id(product_id: int | str, variant_id: str = "") -> str:
     base = str(product_id)
     variant = (variant_id or "").strip()
     return f"{base}-{variant}" if variant else base
+
+
+def facebook_pixel_content_id(product: Product, variant_id: str = "") -> str:
+    """Content ID khớp Meta Catalog (không gắn hậu tố loai1/loai2)."""
+    slug = product.slug or ""
+    variant = (variant_id or "").strip()
+    mapped = META_CONTENT_ID_BY_VARIANT.get((slug, variant))
+    if mapped:
+        return mapped
+    mapped = META_CONTENT_ID_BY_SLUG.get(slug)
+    if mapped:
+        return mapped
+    return legacy_facebook_catalog_id(product.id, variant)
+
+
+def facebook_catalog_id(product: Product | int | str, variant_id: str = "") -> str:
+    """ID dùng trong giỏ / checkout. Hộp quà loại 1/2 gắn suffix để không gộp dòng."""
+    if not isinstance(product, Product):
+        return legacy_facebook_catalog_id(product, variant_id)
+
+    slug = product.slug or ""
+    variant = (variant_id or "").strip()
+    mapped = META_CONTENT_ID_BY_VARIANT.get((slug, variant))
+    if mapped:
+        return mapped
+
+    mapped = META_CONTENT_ID_BY_SLUG.get(slug)
+    if mapped:
+        if variant and is_gift_box_loai_product(product):
+            return f"{mapped}-{variant}"
+        return mapped
+
+    return legacy_facebook_catalog_id(product.id, variant)
 
 
 def is_thung_yen_product(product: Product) -> bool:
@@ -160,35 +282,44 @@ def facebook_purchase_options(product: Product) -> list[dict[str, Any]]:
     base_price = int(product.price)
     if is_gift_box_loai_product(product):
         prices = GIFT_BOX_LOAI_PRICES[product.slug]
+        content_id = facebook_pixel_content_id(product)
+        catalog_title = META_CATALOG_TITLE_BY_CONTENT_ID.get(content_id, product.title)
         return [
             {
-                "id": facebook_catalog_id(product.id, variant_id),
+                "id": facebook_catalog_id(product, variant_id),
+                "contentId": content_id,
                 "variantId": variant_id,
                 "label": label,
-                "title": f"{product.title} ({label})",
+                "title": f"{catalog_title} ({label})",
                 "price": prices[variant_id],
                 "note": GIFT_BOX_LOAI_NOTES[variant_id],
             }
             for variant_id, label in (("loai1", "Loại 1"), ("loai2", "Loại 2"))
         ]
     if is_thung_yen_product(product):
-        return [
-            {
-                "id": facebook_catalog_id(product.id, variant_id),
-                "variantId": variant_id,
-                "label": label,
-                "title": f"{product.title} ({label})",
-                "price": THUNG_PACK_PRICES[variant_id],
-            }
-            for variant_id, label in (("40hu", "40 hũ"), ("60hu", "60 hũ"), ("120hu", "120 hũ"))
-        ]
-    # Yến chưng: bán theo số hũ khách nhập (đơn giá = price), không còn gói 10/30 hũ cố định.
+        options: list[dict[str, Any]] = []
+        for variant_id, label in (("40hu", "40 hũ"), ("60hu", "60 hũ"), ("120hu", "120 hũ")):
+            content_id = facebook_pixel_content_id(product, variant_id)
+            options.append(
+                {
+                    "id": content_id,
+                    "contentId": content_id,
+                    "variantId": variant_id,
+                    "label": label,
+                    "title": META_CATALOG_TITLE_BY_CONTENT_ID.get(content_id, f"Thùng yến {label}"),
+                    "price": THUNG_PACK_PRICES[variant_id],
+                }
+            )
+        return options
+    # Yến chưng / sản phẩm đơn: Content ID Meta (hoặc fallback numeric).
+    content_id = facebook_pixel_content_id(product)
     return [
         {
-            "id": facebook_catalog_id(product.id),
+            "id": content_id,
+            "contentId": content_id,
             "variantId": "",
             "label": "",
-            "title": product.title,
+            "title": META_CATALOG_TITLE_BY_CONTENT_ID.get(content_id, product.title),
             "price": base_price,
         }
     ]
@@ -246,9 +377,11 @@ def _product_images(product: Product) -> tuple[str, list[str]]:
 def product_listing_map(product: Product) -> dict[str, Any]:
     image, _ = _product_images(product)
     purchase_options = facebook_purchase_options(product)
+    primary = purchase_options[0] if purchase_options else {}
     return {
         "id": product.id,
-        "catalogId": purchase_options[0]["id"],
+        "catalogId": primary.get("id") or facebook_catalog_id(product),
+        "contentId": primary.get("contentId") or facebook_pixel_content_id(product),
         "slug": public_product_slug(product.slug),
         "title": product.title,
         "desc": product.short_desc,
@@ -284,8 +417,17 @@ def product_detail_map(product: Product) -> dict[str, Any]:
 def find_product(db: Session, id_or_slug: str) -> Product | None:
     product_key, _variant_id = parse_facebook_catalog_id(id_or_slug)
     lookup = product_key or id_or_slug
+
+    meta_entry = META_CONTENT_LOOKUP.get(lookup)
+    if meta_entry:
+        slug, _embedded_variant = meta_entry
+        product = db.query(Product).filter(Product.slug == slug).first()
+        if product:
+            return product
+
     if lookup.isdigit():
         return db.get(Product, int(lookup))
+
     for candidate in slug_lookup_candidates(lookup):
         product = db.query(Product).filter(Product.slug == candidate).first()
         if product:
@@ -439,6 +581,8 @@ def build_checkout(db: Session, products_param: str | None, coupon: str | None) 
             continue
         product = product_detail_map(product_entity)
         variant_id = _variant_id_from_cart_id(product_key)
+        if is_gift_box_loai_product(product_entity) and not variant_id:
+            variant_id = "loai1"
         base_price = int(product.get("price") or 0)
         price = _variant_price(product_entity, base_price, variant_id)
         variant_label = _variant_label(variant_id)
@@ -447,10 +591,12 @@ def build_checkout(db: Session, products_param: str | None, coupon: str | None) 
             title = f"{title} ({variant_label})"
         line_total = price * quantity
         subtotal += line_total
-        catalog_id = facebook_catalog_id(product["id"], variant_id)
+        catalog_id = facebook_catalog_id(product_entity, variant_id)
+        content_id = facebook_pixel_content_id(product_entity, variant_id)
         line_items.append(
             {
                 "id": catalog_id,
+                "contentId": content_id,
                 "productId": str(product["id"]),
                 "variantId": variant_id,
                 "variantLabel": variant_label,
@@ -543,6 +689,8 @@ def create_order(db: Session, request: CreateOrderRequest) -> Order:
             raise ValueError(f"Sản phẩm không tồn tại: {product_key}")
         product = product_detail_map(product_entity)
         variant_id = (item.variant_id or _variant_id_from_cart_id(item.id)).strip()
+        if is_gift_box_loai_product(product_entity) and not variant_id:
+            variant_id = "loai1"
         variant_label = (item.variant_label or _variant_label(variant_id)).strip()
         base_price = int(product.get("price") or 0)
         price = _variant_price(product_entity, base_price, variant_id)
@@ -553,7 +701,8 @@ def create_order(db: Session, request: CreateOrderRequest) -> Order:
             title = f"{title} ({variant_label})"
         line_items.append(
             {
-                "id": facebook_catalog_id(product["id"], variant_id),
+                "id": facebook_catalog_id(product_entity, variant_id),
+                "contentId": facebook_pixel_content_id(product_entity, variant_id),
                 "productId": str(product["id"]),
                 "slug": product["slug"],
                 "variantId": variant_id,

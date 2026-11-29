@@ -14,7 +14,12 @@ if str(ROOT) not in sys.path:
 from app.cdn import cdn_url
 from app.config import get_settings
 from app.database import Product, get_db
-from app.services import facebook_purchase_options, normalize_product_type, public_product_slug
+from app.services import (
+    META_CATALOG_TITLE_BY_CONTENT_ID,
+    facebook_purchase_options,
+    normalize_product_type,
+    public_product_slug,
+)
 
 BRAND = "Kingnest - Yến Sào Khánh Hoà"
 DEFAULT_INVENTORY = 100
@@ -83,12 +88,19 @@ def catalog_rows_for_product(product: Product) -> list[dict[str, str]]:
     }
 
     rows: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
     for option in facebook_purchase_options(product):
+        # Meta Catalog dùng contentId (1 ID / SKU). Hộp quà loại 1/2 dùng chung contentId.
+        row_id = str(option.get("contentId") or option["id"])
+        if row_id in seen_ids:
+            continue
+        seen_ids.add(row_id)
+        title = META_CATALOG_TITLE_BY_CONTENT_ID.get(row_id) or option["title"]
         rows.append(
             {
                 **base,
-                "id": option["id"],
-                "title": option["title"],
+                "id": row_id,
+                "title": title,
                 "price": facebook_price(int(option["price"])),
             }
         )

@@ -69,10 +69,20 @@
         return Number.isFinite(number) ? number : 0;
     }
 
+    function toPixelContentId(item) {
+        const preferred = String(item.contentId || item.content_id || "").trim();
+        if (preferred) {
+            return preferred;
+        }
+        const raw = String(item.id || "").trim();
+        // Hộp quà loại 1/2 dùng chung Content ID trên Meta Catalog.
+        return raw.replace(/-loai[12]$/i, "");
+    }
+
     function buildContents(items) {
         return (Array.isArray(items) ? items : [])
             .map((item) => {
-                const id = String(item.id || item.content_id || "").trim();
+                const id = toPixelContentId(item);
                 if (!id) {
                     return null;
                 }
@@ -234,21 +244,22 @@
     }
 
     function trackViewContent(item) {
-        if (!item || !item.id) {
+        if (!item || (!item.id && !item.contentId && !item.content_id)) {
             return false;
         }
+        const contentId = toPixelContentId(item);
         return track(
             "ViewContent",
             buildPayload([item], {
                 content_name: item.title || item.name || undefined,
                 value: toNumber(item.price)
             }),
-            { onceKey: `view:${item.id}` }
+            { onceKey: `view:${contentId || item.id}` }
         );
     }
 
     function trackAddToCart(item, quantity) {
-        if (!item || !item.id) {
+        if (!item || (!item.id && !item.contentId && !item.content_id)) {
             return false;
         }
         const qty = Math.max(1, toNumber(quantity) || 1);

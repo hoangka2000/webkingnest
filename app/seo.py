@@ -345,7 +345,7 @@ def product_schema(product: dict[str, Any], slug: str, base: str) -> dict[str, A
         "name": product["title"],
         "description": product.get("desc") or product["title"],
         "image": product.get("image") or OG_IMAGE,
-        "sku": str(product.get("id", slug)),
+        "sku": str(product.get("contentId") or product.get("catalogId") or product.get("id", slug)),
         "brand": {"@type": "Brand", "name": BRAND_DISPLAY},
         "offers": {
             "@type": "Offer",

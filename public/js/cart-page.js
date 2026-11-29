@@ -476,6 +476,7 @@
                 paymentProofName: paymentProofName || null,
                 items: cartApi.getCart().map((item) => ({
                     id: item.id,
+                    contentId: item.contentId || String(item.id || "").replace(/-loai[12]$/i, ""),
                     productId: item.productId || String(item.id).split("-")[0],
                     variantId: item.variantId || "",
                     variantLabel: item.variantLabel || "",

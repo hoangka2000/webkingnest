@@ -64,7 +64,7 @@ def tiktok_purchase_options(product: Product) -> list[dict[str, Any]]:
     if product.slug == "thung-yen-gia-si":
         return [
             {
-                "id": facebook_catalog_id(product.id, variant_id),
+                "id": facebook_catalog_id(product, variant_id),
                 "variantId": variant_id,
                 "label": label,
                 "title": product.title,
@@ -76,7 +76,7 @@ def tiktok_purchase_options(product: Product) -> list[dict[str, Any]]:
     if product_type in {"yen-tinh-che", "yen-tho"}:
         return [
             {
-                "id": facebook_catalog_id(product.id),
+                "id": facebook_catalog_id(product),
                 "variantId": "",
                 "label": "",
                 "title": product.title,

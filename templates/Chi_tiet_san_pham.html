@@ -181,6 +181,7 @@ function getVariantConfig(product) {
                 label: option.label,
                 price: option.price,
                 catalogId: option.id,
+                contentId: option.contentId || String(option.id || "").replace(/-loai[12]$/i, ""),
                 note: option.note || ""
             })),
             keepDisplayPrice: false
@@ -362,7 +363,9 @@ function renderVariantPicker(product) {
     if (pendingCatalogId) {
         const requestedVariant = variantConfig.options.find((option) => (
             option.catalogId === pendingCatalogId
+            || option.contentId === pendingCatalogId
             || `${product.id}-${option.id}` === pendingCatalogId
+            || `${product.contentId || product.catalogId}-${option.id}` === pendingCatalogId
         ));
         if (requestedVariant) {
             selectVariant(requestedVariant.id);
@@ -373,25 +376,39 @@ function renderVariantPicker(product) {
 
 function getCatalogId(product, variant) {
     if (supportsYenChungJarQty(product)) {
-        return String(product.id);
+        return String(product.contentId || product.catalogId || product.id);
     }
     if (variant?.catalogId) {
         return variant.catalogId;
     }
     if (variant?.id && isGiftBoxLoaiProduct(product)) {
-        return `${product.id}-${variant.id}`;
+        const base = product.contentId || product.catalogId || product.id;
+        return `${base}-${variant.id}`;
     }
     if (variant?.id && isThungYenProduct(product)) {
-        return `${product.id}-${variant.id}`;
+        return String(variant.catalogId || variant.contentId || `${product.id}-${variant.id}`);
     }
-    return String(product.catalogId || product.id);
+    return String(product.contentId || product.catalogId || product.id);
+}
+
+function getContentId(product, variant) {
+    if (variant?.contentId) {
+        return String(variant.contentId);
+    }
+    if (supportsYenChungJarQty(product) || !variant) {
+        return String(product.contentId || product.catalogId || product.id);
+    }
+    const catalogId = getCatalogId(product, variant);
+    return String(catalogId).replace(/-loai[12]$/i, "");
 }
 
 function getCartProductPayload(product) {
     if (supportsYenChungJarQty(product)) {
         const jars = getJarQuantity();
+        const contentId = getContentId(product);
         return {
-            id: String(product.id),
+            id: contentId,
+            contentId: contentId,
             productId: String(product.id),
             variantId: "",
             variantLabel: `${jars} hũ`,
@@ -406,9 +423,11 @@ function getCartProductPayload(product) {
     const variantLabel = selectedVariant?.label;
     const price = getCurrentPrice();
     const cartId = getCatalogId(product, selectedVariant);
+    const contentId = getContentId(product, selectedVariant);
 
     return {
         id: cartId,
+        contentId: contentId,
         productId: String(product.id),
         variantId: selectedVariant?.id || "",
         variantLabel: variantLabel || "",

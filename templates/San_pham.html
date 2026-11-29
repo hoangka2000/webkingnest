@@ -1576,8 +1576,11 @@
 
     function buildCartPayload(product) {
         const option = (product.purchaseOptions && product.purchaseOptions[0]) || {};
+        const catalogId = option.id || product.catalogId || String(product.id);
+        const contentId = option.contentId || product.contentId || String(catalogId).replace(/-loai[12]$/i, "");
         return {
-            id: option.id || product.catalogId || String(product.id),
+            id: catalogId,
+            contentId: contentId,
             productId: String(product.id),
             variantId: option.variantId || "",
             variantLabel: option.label || "",

@@ -16,10 +16,20 @@
         updateHeaderBadge();
     }
 
+    function pixelContentId(product) {
+        if (product.contentId) {
+            return String(product.contentId);
+        }
+        const raw = String(product.id || "");
+        return raw.replace(/-loai[12]$/i, "");
+    }
+
     function normalizeProduct(product) {
+        const id = String(product.id);
         return {
-            id: String(product.id),
-            productId: product.productId ? String(product.productId) : String(product.id).split("-")[0],
+            id: id,
+            contentId: pixelContentId(product),
+            productId: product.productId ? String(product.productId) : id.split("-")[0],
             variantId: product.variantId || "",
             variantLabel: product.variantLabel || "",
             slug: product.slug || "",
