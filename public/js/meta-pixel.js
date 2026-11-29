@@ -217,13 +217,13 @@
         if (!list.length) {
             return false;
         }
+        // Mỗi lần vào bước đặt hàng đều gửi; Meta Test Events dễ bắt hơn khi thử lại.
         return track(
             "InitiateCheckout",
             buildPayload(list, {
                 value: value != null ? value : undefined,
                 num_items: list.reduce((sum, item) => sum + Math.max(1, toNumber(item.quantity) || 1), 0)
-            }),
-            { onceKey: "checkout:" + list.map((item) => `${item.id}x${item.quantity || 1}`).join("|") }
+            })
         );
     }
 

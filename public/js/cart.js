@@ -94,8 +94,14 @@
             } catch (error) {
                 /* ignore */
             }
+            // Cho Meta Pixel gửi AddToCart xong trước khi chuyển trang (tránh mất event).
+            window.setTimeout(() => {
+                window.location.href = "/gio-hang?step=2";
+            }, 350);
+            return items;
         }
         window.location.href = "/gio-hang?step=2";
+        return items;
     }
 
     function updateQuantity(id, quantity) {

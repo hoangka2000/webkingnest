@@ -151,12 +151,29 @@
             if (!window.KingnestPixel || !items.length) {
                 return;
             }
-            window.KingnestPixel.trackInitiateCheckout(items, cartApi.getCartTotal());
-            try {
-                sessionStorage.removeItem("kingnest_pixel_checkout_pending");
-            } catch (error) {
-                /* ignore */
+            // Đợi Pixel boot xong (consent/init) rồi mới gửi InitiateCheckout.
+            const send = () => {
+                if (!window.KingnestPixel.hasConsent()) {
+                    return false;
+                }
+                window.KingnestPixel.trackInitiateCheckout(items, cartApi.getCartTotal());
+                try {
+                    sessionStorage.removeItem("kingnest_pixel_checkout_pending");
+                } catch (error) {
+                    /* ignore */
+                }
+                return true;
+            };
+            if (send()) {
+                return;
             }
+            let tries = 0;
+            const timer = window.setInterval(() => {
+                tries += 1;
+                if (send() || tries >= 40) {
+                    window.clearInterval(timer);
+                }
+            }, 100);
         }
 
         function setStep(step, options) {
