@@ -142,13 +142,14 @@ function supportsGiftBoxAddon(product) {
     return type === "yen-tinh-che" || product.type === "yen-tho";
 }
 
-function supportsYenChungJarQty(product) {
-    const type = normalizeProductType(product.type);
-    return type === "yen-chung" && !isThungYenProduct(product);
-}
-
 function isGiftBoxLoaiProduct(product) {
     return ["hop-qua-yen-chung-6-hu", "hop-qua-yen-chung-8-hu", "hop-qua-yen-chung-10-hu"].includes(product.slug);
+}
+
+function supportsYenChungJarQty(product) {
+    const type = normalizeProductType(product.type);
+    // Chỉ yến chưng lẻ mới nhập số hũ — hộp quà / thùng dùng quy cách riêng.
+    return type === "yen-chung" && !isThungYenProduct(product) && !isGiftBoxLoaiProduct(product);
 }
 
 let pendingCatalogId = "";
@@ -158,6 +159,33 @@ function isThungYenProduct(product) {
 }
 
 function getVariantConfig(product) {
+    // Hộp quà / thùng: chọn loại hoặc quy cách, không nhập số hũ.
+    if (isGiftBoxLoaiProduct(product) || isThungYenProduct(product)) {
+        const purchaseOptions = Array.isArray(product.purchaseOptions)
+            ? product.purchaseOptions.filter((option) => option.variantId)
+            : [];
+        const options = purchaseOptions.length
+            ? purchaseOptions.map((option) => ({
+                id: option.variantId,
+                label: option.label,
+                price: option.price,
+                catalogId: option.id,
+                contentId: option.contentId || String(option.id || "").replace(/-loai[12]$/i, ""),
+                note: option.note || ""
+            }))
+            : (isThungYenProduct(product) ? THUNG_VARIANTS : []);
+        if (!options.length) {
+            return null;
+        }
+        const isGiftLoai = isGiftBoxLoaiProduct(product);
+        return {
+            kind: isGiftLoai ? "gift-loai" : "thung",
+            label: isGiftLoai ? "Chọn loại" : "Quy cách",
+            options,
+            keepDisplayPrice: false
+        };
+    }
+
     if (supportsYenChungJarQty(product)) {
         return {
             kind: "yen-chung-qty",
@@ -171,11 +199,9 @@ function getVariantConfig(product) {
         ? product.purchaseOptions.filter((option) => option.variantId)
         : [];
     if (purchaseOptions.length > 0) {
-        const isGiftLoai = isGiftBoxLoaiProduct(product);
-        const isThung = isThungYenProduct(product);
         return {
-            kind: isGiftLoai ? "gift-loai" : (isThung ? "thung" : "catalog"),
-            label: isGiftLoai ? "Chọn loại" : "Quy cách",
+            kind: "catalog",
+            label: "Quy cách",
             options: purchaseOptions.map((option) => ({
                 id: option.variantId,
                 label: option.label,
@@ -186,9 +212,6 @@ function getVariantConfig(product) {
             })),
             keepDisplayPrice: false
         };
-    }
-    if (isThungYenProduct(product)) {
-        return { kind: "thung", label: "Quy cách", options: THUNG_VARIANTS };
     }
     return null;
 }

@@ -245,6 +245,10 @@
     gap: 10px;
 }
 
+.jar-qty-box[hidden] {
+    display: none !important;
+}
+
 .jar-qty-controls {
     display: inline-flex;
     align-items: center;
