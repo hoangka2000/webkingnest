@@ -3,8 +3,8 @@
     const CONSENT_KEY = "kingnest_tracking_consent";
     const CURRENCY = "VND";
 
-    let initialized = false;
-    let pageViewSent = false;
+    let booted = false;
+    let pageViewReleased = false;
     const sentKeys = new Set();
     const pendingTracks = [];
 
@@ -28,14 +28,27 @@
         return readConsent() === "granted";
     }
 
-    function ensureInit() {
-        if (initialized || typeof window.fbq !== "function" || !hasConsent()) {
-            return false;
+    function isFbqReady() {
+        return typeof window.fbq === "function" && window.fbq.loaded === true && typeof window.fbq.callMethod === "function";
+    }
+
+    function whenFbqReady(callback) {
+        if (isFbqReady()) {
+            callback();
+            return;
         }
-        window.fbq("consent", "grant");
-        window.fbq("init", PIXEL_ID);
-        initialized = true;
-        return true;
+
+        const started = Date.now();
+        const timer = window.setInterval(() => {
+            if (isFbqReady()) {
+                window.clearInterval(timer);
+                callback();
+                return;
+            }
+            if (Date.now() - started > 10000) {
+                window.clearInterval(timer);
+            }
+        }, 50);
     }
 
     function markOnce(key) {
@@ -96,6 +109,33 @@
         return payload;
     }
 
+    function bootPixel() {
+        if (booted || !isFbqReady()) {
+            return false;
+        }
+
+        // Meta Consent Mode: revoke phải là lệnh đầu tiên trước init.
+        window.fbq("consent", "revoke");
+        window.fbq("init", PIXEL_ID);
+        window.fbq("track", "PageView");
+        booted = true;
+        pageViewReleased = false;
+
+        if (hasConsent()) {
+            releaseHeldPageView();
+        }
+        return true;
+    }
+
+    function releaseHeldPageView() {
+        if (!booted || pageViewReleased || !isFbqReady() || !hasConsent()) {
+            return false;
+        }
+        window.fbq("consent", "grant");
+        pageViewReleased = true;
+        return true;
+    }
+
     function flushPendingTracks() {
         if (!hasConsent() || !pendingTracks.length) {
             return;
@@ -112,14 +152,12 @@
         }
 
         const opts = options || {};
-        if (!hasConsent()) {
+        if (!hasConsent() || !booted || !isFbqReady()) {
             pendingTracks.push({ eventName, payload: payload || {}, options: opts });
             return false;
         }
-        if (!ensureInit() && typeof window.fbq !== "function") {
-            pendingTracks.push({ eventName, payload: payload || {}, options: opts });
-            return false;
-        }
+
+        releaseHeldPageView();
 
         if (opts.onceKey && !markOnce(opts.onceKey)) {
             return false;
@@ -139,14 +177,10 @@
     }
 
     function trackPageView() {
-        if (pageViewSent) {
+        if (!hasConsent()) {
             return false;
         }
-        const ok = track("PageView", {}, { onceKey: "pageview" });
-        if (ok) {
-            pageViewSent = true;
-        }
-        return ok;
+        return releaseHeldPageView();
     }
 
     function trackViewContent(item) {
@@ -185,7 +219,10 @@
         }
         return track(
             "InitiateCheckout",
-            buildPayload(list, { value: value != null ? value : undefined, num_items: list.reduce((sum, item) => sum + Math.max(1, toNumber(item.quantity) || 1), 0) }),
+            buildPayload(list, {
+                value: value != null ? value : undefined,
+                num_items: list.reduce((sum, item) => sum + Math.max(1, toNumber(item.quantity) || 1), 0)
+            }),
             { onceKey: "checkout:" + list.map((item) => `${item.id}x${item.quantity || 1}`).join("|") }
         );
     }
@@ -220,6 +257,7 @@
         if (banner) {
             banner.hidden = true;
         }
+        document.documentElement.classList.remove("kingnest-consent-pending");
     }
 
     function showConsentBanner() {
@@ -227,49 +265,56 @@
         if (banner) {
             banner.hidden = false;
         }
+        document.documentElement.classList.add("kingnest-consent-pending");
     }
 
     function grantConsent() {
         writeConsent("granted");
         hideConsentBanner();
-        ensureInit();
-        trackPageView();
-        flushPendingTracks();
+        whenFbqReady(() => {
+            bootPixel();
+            trackPageView();
+            flushPendingTracks();
+        });
         document.dispatchEvent(new CustomEvent("kingnest:tracking-consent", { detail: { granted: true } }));
     }
 
     function denyConsent() {
         writeConsent("denied");
         hideConsentBanner();
-        if (typeof window.fbq === "function") {
+        pageViewReleased = false;
+        whenFbqReady(() => {
+            bootPixel();
             window.fbq("consent", "revoke");
-        }
+        });
         document.dispatchEvent(new CustomEvent("kingnest:tracking-consent", { detail: { granted: false } }));
     }
 
     function setupConsentBanner() {
-        const consent = readConsent();
-        if (consent === "granted") {
-            hideConsentBanner();
-            ensureInit();
-            trackPageView();
-            flushPendingTracks();
-            return;
-        }
-        if (consent === "denied") {
-            hideConsentBanner();
-            if (typeof window.fbq === "function") {
-                window.fbq("consent", "revoke");
-            }
-            return;
-        }
+        whenFbqReady(() => {
+            bootPixel();
 
-        showConsentBanner();
-        document.getElementById("kingnestConsentAccept")?.addEventListener("click", grantConsent);
-        document.getElementById("kingnestConsentDecline")?.addEventListener("click", denyConsent);
+            const consent = readConsent();
+            if (consent === "granted") {
+                hideConsentBanner();
+                trackPageView();
+                flushPendingTracks();
+                return;
+            }
+            if (consent === "denied") {
+                hideConsentBanner();
+                window.fbq("consent", "revoke");
+                return;
+            }
+
+            showConsentBanner();
+            document.getElementById("kingnestConsentAccept")?.addEventListener("click", grantConsent);
+            document.getElementById("kingnestConsentDecline")?.addEventListener("click", denyConsent);
+        });
     }
 
     window.KingnestPixel = {
+        PIXEL_ID,
         hasConsent,
         grantConsent,
         denyConsent,
