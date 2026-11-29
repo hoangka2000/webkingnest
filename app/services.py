@@ -108,10 +108,13 @@ def slug_lookup_candidates(slug: str) -> list[str]:
 
     add(slug)
     add(public_product_slug(slug))
-    if slug.startswith("yen-chung-") and "-6-hu" not in slug and "-hu" in slug:
-        add(slug.replace("-hu", "-6-hu", 1))
-    if "-6-hu" in slug:
-        add(slug.replace("-6-hu", "-hu", 1))
+    # Chỉ đổi hậu tố quy cách. "nhung-huou" cũng chứa "-hu", không được thay nhầm chữ đó.
+    pack_suffix = "-hu-70ml"
+    db_pack_suffix = "-6-hu-70ml"
+    if slug.startswith("yen-chung-") and slug.endswith(pack_suffix) and not slug.endswith(db_pack_suffix):
+        add(slug[: -len(pack_suffix)] + db_pack_suffix)
+    if slug.endswith(db_pack_suffix):
+        add(slug[: -len(db_pack_suffix)] + pack_suffix)
     return candidates
 
 
