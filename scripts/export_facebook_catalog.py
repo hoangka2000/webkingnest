@@ -17,6 +17,7 @@ from app.database import Product, get_db
 from app.services import (
     META_CATALOG_TITLE_BY_CONTENT_ID,
     facebook_purchase_options,
+    is_hidden_listing_product,
     normalize_product_type,
     public_product_slug,
 )
@@ -112,6 +113,8 @@ def export_facebook_catalog(output_path: Path) -> int:
     with get_db() as db:
         products = db.query(Product).order_by(Product.id.asc()).all()
         for product in products:
+            if is_hidden_listing_product(product):
+                continue
             rows.extend(catalog_rows_for_product(product))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

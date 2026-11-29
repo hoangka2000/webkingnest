@@ -54,6 +54,7 @@ THUNG_PACK_PRICES = {
 }
 
 THUNG_YEN_SLUG = "thung-yen-gia-si"
+REMOVED_PRODUCT_SLUGS = {"yen-chung-an-kieng-dong-trung-ha-thao-6-hu-70ml"}
 
 # Meta Catalog Content IDs — phải khớp Commerce Manager / Pixel content_ids.
 META_CONTENT_ID_BY_SLUG: dict[str, str] = {
@@ -422,15 +423,18 @@ def find_product(db: Session, id_or_slug: str) -> Product | None:
     if meta_entry:
         slug, _embedded_variant = meta_entry
         product = db.query(Product).filter(Product.slug == slug).first()
-        if product:
+        if product and not is_hidden_listing_product(product):
             return product
 
     if lookup.isdigit():
-        return db.get(Product, int(lookup))
+        product = db.get(Product, int(lookup))
+        if product and not is_hidden_listing_product(product):
+            return product
+        return None
 
     for candidate in slug_lookup_candidates(lookup):
         product = db.query(Product).filter(Product.slug == candidate).first()
-        if product:
+        if product and not is_hidden_listing_product(product):
             return product
     return None
 
@@ -439,6 +443,8 @@ HIDDEN_LISTING_STATUSES = {"hidden", "addon"}
 
 
 def is_hidden_listing_product(product: Product) -> bool:
+    if (product.slug or "") in REMOVED_PRODUCT_SLUGS:
+        return True
     status = parse_json_field(product.status, [])
     if not isinstance(status, list):
         return False

@@ -19,6 +19,7 @@ from app.services import (
     facebook_catalog_id,
     facebook_purchase_options,
     is_gift_box_loai_product,
+    is_hidden_listing_product,
     normalize_product_type,
 )
 
@@ -202,6 +203,8 @@ def row_values(product: Product, option: dict[str, Any], option_count: int) -> l
 def build_rows(products: list[Product]) -> list[list[Any]]:
     rows: list[list[Any]] = []
     for product in products:
+        if is_hidden_listing_product(product):
+            continue
         options = tiktok_purchase_options(product)
         option_count = len(options)
         for option in options:
