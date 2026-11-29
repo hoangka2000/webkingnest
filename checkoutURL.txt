@@ -1,0 +1,27 @@
+# ============================================================
+# Kingnest — Facebook Commerce Manager Checkout URL
+# Dán URL bên dưới vào mục Checkout URL / Website URL trên Meta.
+# Facebook sẽ tự gắn products=ID:SL,ID:SL (và coupon nếu có).
+# ============================================================
+
+# URL chính (khuyến nghị) — mở thẳng trang thanh toán website
+https://kingnestyensao.com/checkout?products=
+
+# URL dự phòng (cùng hành vi redirect)
+https://kingnestyensao.com/checkout/redirect?products=
+
+# Trang thanh toán trực tiếp (nếu Meta cho phép URL đầy đủ)
+https://kingnestyensao.com/gio-hang?step=2&products=
+
+# ------------------------------------------------------------
+# Định dạng products Facebook gửi sang:
+#   98-40hu:1,7-10hu:2
+#   (catalog_id:quantity,catalog_id:quantity)
+#
+# Ví dụ kiểm tra tay:
+#   https://kingnestyensao.com/checkout?products=98-40hu:1
+#   https://kingnestyensao.com/checkout?products=98-40hu:1,7-10hu:2&coupon=KINGNEST10
+#
+# API JSON (debug / nội bộ, không dùng làm Checkout URL Facebook):
+#   https://kingnestyensao.com/api/checkout?products=98-40hu:1
+# ------------------------------------------------------------

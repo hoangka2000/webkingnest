@@ -226,13 +226,32 @@ def api_news_content(slug: str):
 
 
 @app.get("/checkout")
-def checkout(products: str, coupon: str | None = None):
+@app.get("/checkout/")
+def checkout(request: Request, products: str = "", coupon: str | None = None):
+    """
+    Facebook Commerce Manager checkout entry.
+    - Browser / Facebook: redirect tới trang thanh toán /gio-hang?step=2
+    - Accept: application/json (giỏ hàng web): trả JSON sản phẩm + giá
+    """
+    with get_db() as db:
+        data = build_checkout(db, products, coupon)
+
+    accept = (request.headers.get("accept") or "").lower()
+    wants_json = "application/json" in accept and "text/html" not in accept
+    if wants_json:
+        return data
+    return RedirectResponse(url=data["checkoutUrl"], status_code=302)
+
+
+@app.get("/api/checkout")
+def api_checkout(products: str = "", coupon: str | None = None):
     with get_db() as db:
         return build_checkout(db, products, coupon)
 
 
 @app.get("/checkout/redirect")
-def checkout_redirect(products: str, coupon: str | None = None):
+@app.get("/checkout/redirect/")
+def checkout_redirect(products: str = "", coupon: str | None = None):
     with get_db() as db:
         data = build_checkout(db, products, coupon)
         return RedirectResponse(url=data["checkoutUrl"], status_code=302)

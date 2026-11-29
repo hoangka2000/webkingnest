@@ -92,7 +92,7 @@
             }
 
             try {
-                const response = await fetch(`/checkout?${query.toString()}`, {
+                const response = await fetch(`/api/checkout?${query.toString()}`, {
                     headers: { Accept: "application/json" }
                 });
                 const data = await response.json();
