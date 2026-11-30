@@ -22,7 +22,7 @@ from app.services import (
     public_product_slug,
 )
 
-BRAND = "Kingnest - Yến Sào Khánh Hoà"
+BRAND = "Yến Sào Kingnest"
 DEFAULT_INVENTORY = 100
 
 FACEBOOK_COLUMNS = [

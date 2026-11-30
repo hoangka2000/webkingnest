@@ -922,7 +922,7 @@ def _build_customer_order_email(order: Order, line_items: list[dict[str, Any]]) 
             "Hotline / Zalo: 0377250870",
             "",
             "Trân trọng,",
-            "Kingnest Yến Sào Khánh Hòa",
+            "Yến Sào Kingnest",
         ]
     )
 

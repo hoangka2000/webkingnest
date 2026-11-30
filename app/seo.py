@@ -14,10 +14,10 @@ from app.services import public_product_slug
 
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SCHEMA_CONTEXT = "https://schema.org"
-BRAND_NAME = "Kingnest - Yến Sào Khánh Hoà"
+BRAND_NAME = "Yến Sào Kingnest"
 BRAND_SHORT = "Kingnest"
-BRAND_DISPLAY = "Yến Sào Khánh Hoà"
-PRIMARY_KEYWORD = "yến sào khánh hoà"
+BRAND_DISPLAY = "Yến Sào Kingnest"
+PRIMARY_KEYWORD = "yến sào Kingnest"
 BRAND_TAGLINE = (
     f"{BRAND_DISPLAY} chuyên yến chưng sẵn, yến tinh chế, yến thô và hộp quà cao cấp "
     "tại Cam Ranh, Khánh Hòa. Giao hàng toàn quốc, tư vấn miễn phí."
@@ -35,16 +35,16 @@ OG_IMAGE = (
     "v1783077806/banner_chung_tmiyyw.png"
 )
 DEFAULT_KEYWORDS = (
-    f"{PRIMARY_KEYWORD}, Yến Sào Khánh Hoà, yến sào Cam Ranh, yến chưng khánh hoà, "
-    "mua yến sào khánh hoà, yến sào chính hãng, yến chưng sẵn, yến tinh chế, "
+    f"{PRIMARY_KEYWORD}, Yến Sào Kingnest, yến sào Cam Ranh, yến chưng khánh hoà, "
+    "mua yến sào Kingnest, yến sào chính hãng, yến chưng sẵn, yến tinh chế, "
     "hộp quà yến sào, Kingnest"
 )
 
 PAGE_SEO: dict[str, dict[str, str]] = {
     "Trangchu.html": {
-        "title": f"Yến sào Khánh Hoà chính hãng | Kingnest - Mua yến chưng Cam Ranh",
+        "title": f"Yến sào Kingnest chính hãng | Kingnest - Mua yến chưng Cam Ranh",
         "description": (
-            f"Mua {PRIMARY_KEYWORD} chính hãng tại Kingnest - {BRAND_DISPLAY}. "
+            f"Mua {PRIMARY_KEYWORD} chính hãng tại {BRAND_DISPLAY}. "
             f"{BRAND_TAGLINE}"
         ),
         "keywords": DEFAULT_KEYWORDS,
@@ -58,7 +58,7 @@ PAGE_SEO: dict[str, dict[str, str]] = {
             "yến thô, hộp quà cao cấp. Giá tốt, chất lượng, giao nhanh toàn quốc."
         ),
         "keywords": (
-            f"{PRIMARY_KEYWORD}, sản phẩm yến sào khánh hoà, yến chưng Kingnest, "
+            f"{PRIMARY_KEYWORD}, sản phẩm yến sào Kingnest, yến chưng Kingnest, "
             "yến tinh chế Cam Ranh, hộp quà yến sào"
         ),
         "path": "/san-pham",
@@ -92,7 +92,7 @@ PAGE_SEO: dict[str, dict[str, str]] = {
         "title": f"Tin tức {PRIMARY_KEYWORD} | {BRAND_DISPLAY} Kingnest",
         "description": (
             f"Đọc bài viết về {PRIMARY_KEYWORD}, sức khỏe và thương hiệu "
-            f"Kingnest - {BRAND_DISPLAY} tại Cam Ranh, Khánh Hòa."
+            f"{BRAND_DISPLAY} tại Cam Ranh, Khánh Hòa."
         ),
         "keywords": f"tin tức {PRIMARY_KEYWORD}, bài viết yến sào, {BRAND_DISPLAY}, Kingnest",
         "path": "/tin-tuc",
@@ -113,12 +113,12 @@ PAGE_SEO: dict[str, dict[str, str]] = {
     "Lien_he.html": {
         "title": f"Liên hệ {PRIMARY_KEYWORD} | Kingnest Nha Trang - Hotline 0377250870",
         "description": (
-            f"Liên hệ mua {PRIMARY_KEYWORD} tại Kingnest - {BRAND_DISPLAY}. "
+            f"Liên hệ mua {PRIMARY_KEYWORD} tại {BRAND_DISPLAY}. "
             "Tư vấn sản phẩm, báo giá sỉ, đặt hàng yến sào. Hotline 0377250870, "
             "Đ.Lương Định Của, Phường Tây Nha Trang, Tỉnh Khánh Hòa."
         ),
         "keywords": (
-            f"liên hệ {PRIMARY_KEYWORD}, tư vấn yến sào Nha Trang, mua yến sào khánh hoà, Kingnest"
+            f"liên hệ {PRIMARY_KEYWORD}, tư vấn yến sào Nha Trang, mua yến sào Kingnest, Kingnest"
         ),
         "path": "/lien-he",
         "og_type": "website",
@@ -183,7 +183,7 @@ def seo_context_for(template_name: str) -> dict[str, Any]:
         {
             "title": f"{BRAND_NAME}",
             "description": (
-                f"Mua {PRIMARY_KEYWORD} chính hãng tại Kingnest - {BRAND_DISPLAY}, Cam Ranh, Khánh Hòa."
+                f"Mua {PRIMARY_KEYWORD} chính hãng tại {BRAND_DISPLAY}, Cam Ranh, Khánh Hòa."
             ),
             "keywords": DEFAULT_KEYWORDS,
             "path": "/",
