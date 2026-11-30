@@ -348,21 +348,11 @@
         document.dispatchEvent(new CustomEvent("kingnest:tracking-consent", { detail: { granted: false } }));
     }
 
-    function setupConsentBanner() {
-        const consent = readConsent();
-        if (consent === "granted") {
-            hideConsentBanner();
-            activateTracking();
-            return;
-        }
-        if (consent === "denied") {
-            hideConsentBanner();
-            return;
-        }
-
-        showConsentBanner();
-        document.getElementById("kingnestConsentAccept")?.addEventListener("click", grantConsent);
-        document.getElementById("kingnestConsentDecline")?.addEventListener("click", denyConsent);
+    function bootWithoutBanner() {
+        // Không hiện thông báo consent — Pixel chạy mặc định.
+        writeConsent("granted");
+        hideConsentBanner();
+        activateTracking();
     }
 
     window.KingnestPixel = {
@@ -380,8 +370,8 @@
     };
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", setupConsentBanner);
+        document.addEventListener("DOMContentLoaded", bootWithoutBanner);
     } else {
-        setupConsentBanner();
+        bootWithoutBanner();
     }
 })();
