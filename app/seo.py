@@ -261,8 +261,8 @@ def organization_schema(base: str) -> dict[str, Any]:
             **ADDRESS,
         },
         "sameAs": [
-            "https://www.facebook.com/yensaokhanhhoasile",
-            "https://m.me/yensaokhanhhoasile",
+            "https://www.facebook.com/profile.php?id=61597068961289",
+            "https://m.me/61597068961289",
         ],
     }
 
