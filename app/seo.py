@@ -113,12 +113,12 @@ PAGE_SEO: dict[str, dict[str, str]] = {
     "Lien_he.html": {
         "title": f"Liên hệ {PRIMARY_KEYWORD} | Kingnest Nha Trang - Hotline 0377250870",
         "description": (
-            f"Liên hệ mua {PRIMARY_KEYWORD} tại {BRAND_DISPLAY}. "
+            "Liên hệ mua yến sào tại Kingnest. "
             "Tư vấn sản phẩm, báo giá sỉ, đặt hàng yến sào. Hotline 0377250870, "
             "Đ.Lương Định Của, Phường Tây Nha Trang, Tỉnh Khánh Hòa."
         ),
         "keywords": (
-            f"liên hệ {PRIMARY_KEYWORD}, tư vấn yến sào Nha Trang, mua yến sào Kingnest, Kingnest"
+            f"liên hệ {PRIMARY_KEYWORD}, tư vấn yến sào Nha Trang, mua yến sào, Kingnest"
         ),
         "path": "/lien-he",
         "og_type": "website",
