@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     db_username: str = "postgres"
     db_password: str = "postgres"
 
-    mail_username: str = ""
+    mail_username: str = "kingnestyensaocaocap@gmail.com"
     mail_password: str = ""
     mail_notify_to: str = "kingnestyensaocaocap@gmail.com"
     mail_from_name: str = "Kingnest Đơn Hàng"
