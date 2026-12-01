@@ -54,7 +54,7 @@ THUNG_PACK_PRICES = {
 }
 
 THUNG_YEN_SLUG = "thung-yen-gia-si"
-REMOVED_PRODUCT_SLUGS = {"yen-chung-an-kieng-dong-trung-ha-thao-6-hu-70ml"}
+REMOVED_PRODUCT_SLUGS: set[str] = set()
 
 # Meta Catalog Content IDs — phải khớp Commerce Manager / Pixel content_ids.
 META_CONTENT_ID_BY_SLUG: dict[str, str] = {
