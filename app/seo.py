@@ -23,7 +23,7 @@ BRAND_TAGLINE = (
     "tại Cam Ranh, Khánh Hòa. Giao hàng toàn quốc, tư vấn miễn phí."
 )
 PHONE = "+84377250870"
-EMAIL = "kingnestyensaokhanhhoa@gmail.com"
+EMAIL = "kingnestyensaocaocap@gmail.com"
 ADDRESS = {
     "streetAddress": "Đ.Lương Định Của, Phường Tây Nha Trang",
     "addressLocality": "Nha Trang",
