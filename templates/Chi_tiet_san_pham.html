@@ -376,7 +376,7 @@ function renderVariantPicker(product) {
     optionsEl.innerHTML = variantConfig.options.map(option => `
         <button type="button" class="variant-option" data-variant-id="${option.id}">
             <span>${option.label}</span>
-            ${option.price ? `<small>${formatPrice(option.price)}</small>` : ""}
+            ${option.price ? `<small>${formatVariantPriceLabel(option)}</small>` : ""}
         </button>
     `).join("");
 
@@ -562,6 +562,35 @@ function formatPrice(number) {
         return "Liên hệ";
     }
     return new Intl.NumberFormat("vi-VN").format(number) + "đ";
+}
+
+function jarCountFromVariantId(variantId) {
+    const match = String(variantId || "").match(/^(\d+)hu$/i);
+    return match ? Number(match[1]) : 0;
+}
+
+function formatPerJarNote(totalPrice, variantId) {
+    const jars = jarCountFromVariantId(variantId);
+    const total = Number(totalPrice);
+    if (!jars || !Number.isFinite(total) || total <= 0) {
+        return "";
+    }
+    const perJarThousands = total / jars / 1000;
+    const rounded = Math.round(perJarThousands * 10) / 10;
+    const text = Number.isInteger(rounded)
+        ? String(rounded)
+        : String(rounded).replace(".", ",");
+    return `(~${text}k/hũ)`;
+}
+
+function formatVariantPriceLabel(option) {
+    if (!option?.price) {
+        return "";
+    }
+    const note = isThungYenProduct(currentProduct)
+        ? formatPerJarNote(option.price, option.id || option.variantId)
+        : "";
+    return note ? `${formatPrice(option.price)} ${note}` : formatPrice(option.price);
 }
 
 function getProductIdOrSlug() {
