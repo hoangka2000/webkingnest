@@ -845,10 +845,21 @@
         color: var(--kn-burgundy-text) !important;
     }
 
-    .product-card {
+    .product-grid:not(.view-list) .product-card {
+        border: 1.6px solid #d4a24e !important;
+        background: #fbf6ee !important;
+        box-shadow: 0 10px 22px rgba(120, 80, 30, 0.14) !important;
+    }
+
+    .product-grid.view-list .product-card {
         border: 0 !important;
-        background: #f6efe4 !important;
-        box-shadow: 0 10px 22px rgba(92, 62, 28, 0.12) !important;
+        border-bottom: 1px solid rgba(190, 147, 75, 0.28) !important;
+        background: rgba(255, 253, 247, 0.96) !important;
+        box-shadow: none !important;
+    }
+
+    .product-grid.view-list .product-card::before {
+        content: none !important;
     }
 
     .product-title {

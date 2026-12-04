@@ -317,10 +317,10 @@
             position: relative;
             min-height: 0;
             overflow: hidden;
-            background: #f6efe4;
-            border: 0;
+            background: #fbf6ee;
+            border: 1.8px solid #d4a24e;
             border-radius: 22px;
-            box-shadow: 0 14px 28px rgba(92, 62, 28, 0.1);
+            box-shadow: 0 14px 28px rgba(120, 80, 30, 0.14);
             display: flex;
             flex-direction: column;
             padding: 10px 10px 14px;
@@ -328,9 +328,20 @@
             transition: transform 0.28s ease, box-shadow 0.28s ease;
         }
 
+        .product-card::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(212, 162, 78, 0.9);
+            border-radius: 16px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
         .product-card:hover {
             transform: translateY(-6px);
-            box-shadow: 0 20px 34px rgba(92, 62, 28, 0.16);
+            border-color: #c4923a;
+            box-shadow: 0 20px 34px rgba(120, 80, 30, 0.18);
         }
 
         .product-img {
@@ -385,6 +396,7 @@
             height: 46px;
             border-radius: 50%;
             background: #fff8ef;
+            border: 1.5px solid #d4a24e;
             box-shadow: 0 4px 12px rgba(92, 62, 28, 0.14);
             display: grid;
             place-items: center;
@@ -674,6 +686,11 @@
             min-height: 0;
             border-radius: 16px;
             padding: 7px 7px 10px;
+        }
+
+        .product-grid.view-grid5 .product-card::before {
+            inset: 4px;
+            border-radius: 12px;
         }
 
         .product-grid.view-grid5 .product-img {
@@ -1102,6 +1119,11 @@
                 border-radius: 14px;
             }
 
+            .product-card::before {
+                inset: 3px;
+                border-radius: 11px;
+            }
+
             .product-img {
                 flex-basis: auto;
                 aspect-ratio: 1 / 1;
@@ -1186,6 +1208,10 @@
             border-radius: 0;
             background: rgba(255, 255, 255, 0.54);
             box-shadow: none;
+        }
+
+        .product-grid.view-list .product-card::before {
+            content: none;
         }
 
         .product-grid.view-list .product-card:hover {
