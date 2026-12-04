@@ -78,11 +78,13 @@
     }
 
     .best-product-info {
-        width: 90% !important;
-        margin: -8% auto 4% !important;
-        padding: clamp(16px, 2vw, 22px) clamp(6px, 0.8vw, 10px) clamp(8px, 0.8vw, 10px) !important;
+        width: 92% !important;
+        margin: -14% auto 4% !important;
+        padding: clamp(18px, 2.2vw, 24px) clamp(6px, 0.8vw, 10px) clamp(8px, 0.8vw, 10px) !important;
         min-height: clamp(72px, 9vw, 100px) !important;
-        border-radius: clamp(8px, 1vw, 12px) !important;
+        border: 0 !important;
+        background: #fffdf8 !important;
+        border-radius: clamp(12px, 1.2vw, 16px) !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -110,7 +112,10 @@
     .best-buy-btn {
         height: clamp(24px, 2.4vw, 30px) !important;
         font-size: clamp(8px, 0.75vw, 10px) !important;
-        border-radius: 6px !important;
+        border: 0 !important;
+        background: #8b2430 !important;
+        color: #fff8f3 !important;
+        border-radius: 8px !important;
         padding: 0 6px !important;
         min-width: 0 !important;
         width: 88% !important;

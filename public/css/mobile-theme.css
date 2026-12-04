@@ -637,9 +637,12 @@
         flex: none !important;
         max-width: none !important;
         width: 100% !important;
-        border-radius: 12px !important;
+        border-radius: 14px !important;
         scroll-snap-align: none !important;
         min-width: 0 !important;
+        padding: 6px 6px 8px !important;
+        background: #f6efe4 !important;
+        border: 0 !important;
     }
 
     .section-4 .best-product-card:nth-child(n + 7),
@@ -656,10 +659,12 @@
     .section-4 .best-product-info,
     .section-5 .best-product-info {
         width: 92% !important;
-        margin: -10px auto 4px !important;
-        padding: 14px 4px 8px !important;
+        margin: -16px auto 4px !important;
+        padding: 16px 4px 8px !important;
         min-height: 72px !important;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
+        border: 0 !important;
+        background: #fffdf8 !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -672,7 +677,7 @@
         line-height: 1.25 !important;
         margin: 0 0 2px !important;
         min-height: 0 !important;
-        color: var(--kn-burgundy-mid) !important;
+        color: #14684a !important;
         display: block !important;
         width: 100% !important;
         text-align: center !important;
@@ -688,10 +693,13 @@
 
     .section-4 .best-buy-btn,
     .section-5 .best-buy-btn {
-        width: 88% !important;
+        width: 82% !important;
         height: 28px !important;
         font-size: 9px !important;
-        border-radius: 6px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: #8b2430 !important;
+        color: #fff8f3 !important;
         padding: 0 4px !important;
         margin: 2px auto 0 !important;
     }
@@ -838,18 +846,19 @@
     }
 
     .product-card {
-        border: 1.5px solid var(--kn-card-border) !important;
-        background: #fffdf7 !important;
-        box-shadow: var(--kn-shadow) !important;
+        border: 0 !important;
+        background: #f6efe4 !important;
+        box-shadow: 0 10px 22px rgba(92, 62, 28, 0.12) !important;
     }
 
     .product-title {
-        color: var(--kn-burgundy-mid) !important;
+        color: #14684a !important;
     }
 
     .detail-btn {
-        background: linear-gradient(180deg, #a8141a, #7d080d) !important;
-        color: var(--kn-gold-pale) !important;
+        background: #8b2430 !important;
+        color: #fff8f3 !important;
+        border: 0 !important;
     }
 
     .product-grid.view-list .product-card-footer {
